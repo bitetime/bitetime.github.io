@@ -128,6 +128,31 @@
   #nav button .ico { display: block; font-size: 1.25rem; }
   #nav button.on { color: var(--teal-deep); background: var(--card-2); }
   #nav button:focus-visible { outline: 3px solid var(--orange); outline-offset: -2px; }
+  /* rockpool */
+  #pool-water { position: relative; height: min(58vh, 470px); border-radius: 16px; overflow: hidden;
+    background: linear-gradient(#C8E8EC 0%, #7FBFCB 16%, #2E7A8C 64%, #1F5866 100%); touch-action: manipulation; }
+  #pool-water .rock { position: absolute; background: #6E6458; border-radius: 50% 50% 42% 42%; opacity: .75; }
+  #pool-water .weed { position: absolute; bottom: 0; width: 9px; border-radius: 6px 6px 0 0; background: #3E7A5E;
+    opacity: .65; transform-origin: bottom center; animation: pool-sway 4.5s ease-in-out infinite alternate; }
+  @keyframes pool-sway { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+  .pool-bubble { position: absolute; bottom: -12px; width: 8px; height: 8px; border-radius: 50%;
+    background: rgba(255,255,255,.4); animation: pool-rise 7s linear infinite; }
+  @keyframes pool-rise { from { transform: translateY(0); opacity: .5; } to { transform: translateY(-460px); opacity: 0; } }
+  .pool-fish { position: absolute; left: 0; top: 0; cursor: pointer; will-change: transform; }
+  .pool-fish svg { display: block; filter: drop-shadow(0 3px 3px rgba(10,30,40,.25)); }
+  /* big-catch celebration */
+  #catch-cheer { min-height: 0; }
+  #catch-cheer .cheer-banner { text-align: center; font-family: Fredoka, sans-serif; font-weight: 700;
+    font-size: 1.2rem; color: var(--orange); margin-bottom: 4px;
+    animation: cheer-pop .55s cubic-bezier(.2, 1.5, .4, 1) both; }
+  @keyframes cheer-pop { from { transform: scale(.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .catch-leap svg { animation: fish-leap 1.15s cubic-bezier(.34, .6, .4, 1) 1; }
+  @keyframes fish-leap {
+    0% { transform: translateY(0) rotate(0); }
+    28% { transform: translateY(-36px) rotate(-11deg); }
+    52% { transform: translateY(-6px) rotate(5deg); }
+    72% { transform: translateY(-20px) rotate(-5deg); }
+    100% { transform: translateY(0) rotate(0); } }
 
   .skip-says {
     display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start;
@@ -579,6 +604,7 @@
 
   <div class="screen" id="scr-catch">
     <div class="panel catch-card">
+      <div id="catch-cheer"></div>
       <div class="catch-reveal" id="catch-art"></div>
       <div class="catch-name" id="catch-name"></div>
       <div class="catch-size mono" id="catch-size"></div>
@@ -637,12 +663,27 @@
     <button class="big-btn ghost" id="btn-tourney-back">← Back to the dock</button>
   </div>
 
+  <div class="screen" id="scr-rockpool">
+    <div class="panel">
+      <h2>The Rockpool 🐚</h2>
+      <p class="hint" id="pool-hint"></p>
+      <div id="pool-water"></div>
+      <div id="pool-card" style="display:none;"></div>
+    </div>
+  </div>
+
   <div class="screen" id="scr-me">
     <div class="panel">
       <h2 id="me-rank"></h2>
       <div class="rank-bar">
         <div class="m-label mono" style="display:flex; justify-content:space-between; font-size:.68rem; color:var(--ink-soft);"><span id="me-kp"></span><span id="me-next"></span></div>
         <div class="m-track" style="height:12px;"><div class="m-fill" id="me-fill" style="background:var(--orange); width:0%"></div></div>
+      </div>
+      <div class="pb-row" id="read-row" style="margin-top:14px; align-items:center;">
+        <span style="font-size:1.3rem;">🔈</span>
+        <div style="flex:1;"><div class="pb-nm">Skip reads to me</div>
+        <div class="pb-cond">Skip reads fish cards, tips and quizzes out loud — reading it yourself earns the same knowledge!</div></div>
+        <button class="big-btn ghost" id="btn-read" style="width:auto; margin:0; padding:9px 18px; font-size:.9rem;">Off</button>
       </div>
       <h3 style="margin-top:18px; font-size:1rem;">Tackle box 🧰</h3>
       <div id="me-gear"></div>
@@ -659,6 +700,7 @@
 <div id="nav" style="display:none;">
   <button data-nav="dock"><span class="ico">⚓</span>Dock</button>
   <button data-nav="book"><span class="ico">📓</span>Notebook</button>
+  <button data-nav="rockpool"><span class="ico">🐚</span>Rockpool</button>
   <button data-nav="me"><span class="ico">🏅</span>My Angler</button>
 </div>
 
@@ -2396,6 +2438,7 @@ let S = null;
 function freshState() {
   return { kp: 0, timeMin: 5.5 * 60, tideOffset: Math.floor(Math.random() * 745),
     loc: "estuary", zoneKp: false, bearKp: false, turtleKp: false, tutSeen: false, sound: true,
+    read: false, poolNames: {},
     caught: {}, best: {}, badges: [], log: [], started: false,
     legends: {}, chal: null, tourney: null, day: 0, wx: null, gear: [] };
 }
@@ -2415,6 +2458,9 @@ function load() {
   if (S.chal === undefined) S.chal = null;
   if (!S.day) S.day = 0;
   if (!S.gear) S.gear = [];
+  if (S.read === undefined) S.read = false;
+  if (!S.poolNames) S.poolNames = {};
+  setTimeout(() => { if (typeof syncReadBtn === "function") syncReadBtn(); }, 0);
   /* quietly grant any tackle already earned by an old save */
   GEAR.forEach(g => { if (!S.gear.includes(g.id) && g.need(S)) S.gear.push(g.id); });
   /* migrate: best used to be a plain number, now it's a full logbook record */
@@ -2529,6 +2575,37 @@ const AudioFX = (() => {
   };
 })();
 document.addEventListener("pointerdown", () => AudioFX.ensure(), true);
+
+/* ---------- Skip reads aloud (device speech — no audio files, off by default) ---------- */
+const Speak = (() => {
+  let voice = null;
+  function pick() {
+    try {
+      const vs = speechSynthesis.getVoices();
+      voice = vs.find(v => v.lang === "en-AU") || vs.find(v => (v.lang || "").startsWith("en")) || null;
+    } catch (e) {}
+  }
+  const ok = "speechSynthesis" in window;
+  if (ok) { pick(); try { speechSynthesis.onvoiceschanged = pick; } catch (e) {} }
+  return {
+    ok: () => ok,
+    say(t) {
+      if (!S || !S.read || !ok || !t) return;
+      try {
+        speechSynthesis.cancel();
+        const clean = String(t)
+          .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]/gu, " ")
+          .replace(/\bcm\b/g, "centimetres").replace(/\s+/g, " ").trim();
+        if (!clean) return;
+        const u = new SpeechSynthesisUtterance(clean);
+        if (voice) u.voice = voice;
+        u.rate = 0.95;
+        speechSynthesis.speak(u);
+      } catch (e) {}
+    },
+    stop() { if (ok) try { speechSynthesis.cancel(); } catch (e) {} },
+  };
+})();
 
 /* ---------- Time & tide ---------- */
 
@@ -2759,7 +2836,7 @@ function renderTideMini() {
 
 /* ---------- Screens / HUD ---------- */
 
-const SCREENS = ["title","tut","dock","plan","nobite","fight","catch","book","dex-detail","quiz","me","tourney","gather"];
+const SCREENS = ["title","tut","dock","plan","nobite","fight","catch","book","dex-detail","quiz","me","tourney","gather","rockpool"];
 let current = "title";
 function show(id) {
   current = id;
@@ -2769,9 +2846,13 @@ function show(id) {
     const n = b.dataset.nav;
     b.classList.toggle("on", (n === "dock" && ["dock","plan","nobite","fight","catch"].includes(id))
       || (n === "book" && ["book","dex-detail","quiz"].includes(id))
+      || (n === "rockpool" && id === "rockpool")
       || (n === "me" && id === "me"));
   });
   window.scrollTo(0, 0);
+  Speak.stop();
+  const tipEl = { dock: "dock-tip-text", plan: "plan-hint", nobite: "nobite-why" }[id];
+  if (tipEl) { const el = document.getElementById(tipEl); if (el && el.textContent.trim()) Speak.say("Skip says: " + el.textContent); }
 }
 function toast(msg) {
   const t = document.getElementById("toast");
@@ -4468,7 +4549,14 @@ function landFish(spId, sp, size, legendId, beatTax) {
 
   const artEl = document.getElementById("catch-art");
   artEl.innerHTML = fishSVG(spId, 200);
-  artEl.classList.remove("catch-reveal"); void artEl.offsetWidth; artEl.classList.add("catch-reveal");
+  artEl.classList.remove("catch-reveal", "catch-leap"); void artEl.offsetWidth;
+  artEl.classList.add("catch-reveal");
+  const bigMoment = L || first || isPB;
+  if (bigMoment) artEl.classList.add("catch-leap");
+  document.getElementById("catch-cheer").innerHTML = L
+    ? '<div class="cheer-banner">🏅 A LEGEND! Skip just threw his hat in the air!</div>'
+    : first ? '<div class="cheer-banner">🎉 NEW SPECIES! One more for the notebook!</div>'
+    : isPB ? '<div class="cheer-banner">📏 YOUR BIGGEST ' + sp.name.toUpperCase() + ' EVER!</div>' : "";
   document.getElementById("catch-name").innerHTML = L
     ? `🏅 ${L.name}<div style="font-family:'IBM Plex Mono',monospace; font-size:.7rem; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-soft); margin-top:2px;">a legendary ${sp.name}</div>`
     : (first ? "NEW! " : "") + sp.name;
@@ -4500,7 +4588,10 @@ function landFish(spId, sp, size, legendId, beatTax) {
         ? "That's " + S.caught[spId] + " now — the " + sp.name + " badge quiz is unlocked in the Notebook!"
         : S.caught[spId] >= 3 ? sp.secret : sp.dietTxt.charAt(0).toUpperCase() + sp.dietTxt.slice(1) + ".";
   show("catch");
-  setTimeout(() => AudioFX.fanfare(L ? "newsp" : first ? "newsp" : "catch"), 250);
+  setTimeout(() => AudioFX.fanfare(L ? "newsp" : first ? "newsp" : isPB ? "badge" : "catch"), 250);
+  if (isPB && !first && !L) setTimeout(() => AudioFX.fanfare("rank"), 850);
+  Speak.say((L ? "You landed " + L.name + "! " : first ? "New species! " : isPB ? "Your biggest ever! " : "")
+    + "A " + size + " centimetre " + sp.name + "!");
   if (L) { setTimeout(() => AudioFX.fanfare("rank"), 900); setTimeout(() => toast("🏅 " + L.name + " is yours!"), 1400); }
   lockButtons(["btn-catch-again", "btn-catch-done"], L ? 2600 : 1600);
   if (S.caught[spId] === 3) setTimeout(() => toast("📓 " + sp.name + " secret + quiz unlocked!"), 1200);
@@ -4537,9 +4628,9 @@ function renderBook() {
       const badge = S.badges.includes(id) ? " 🏅" : "";
       return `<button class="dex-card" data-id="${id}">
         ${sp.protected ? '<span class="shield-tag">🛡</span>' : ""}
-        ${fishSVG(id, 120)}
+        ${fishSVG(id, 120, { silhouette: n === 0 })}
         <div class="dex-name">${sp.name}${badge}</div>
-        <div class="dex-count">${n > 0 ? "caught ×" + n + " · best " + pbSize(id) + "cm" : "not caught yet"}</div></button>`;
+        <div class="dex-count">${n > 0 ? "caught ×" + n + " · best " + pbSize(id) + "cm" : "a mystery — catch one!"}</div></button>`;
     }).join("");
     body.innerHTML = `<p class="hint" style="margin-top:10px;">Tap a fish to study it — then build your cast around what you learn. 🛡 = protected, always released.</p>
       <div class="dex-head">⚓ The Estuary</div><div class="dex-grid">${grid("estuary")}</div>
@@ -4685,7 +4776,8 @@ function renderDexDetail(id) {
   const bestTimes = Object.entries(sp.times).filter(([, v]) => v >= .85).map(([t]) => TIME_BLOCKS.find(b => b.id === t).name);
   const bestTides = Object.entries(sp.tides).filter(([, v]) => v >= .85).map(([t]) => TIDES[t].name);
   document.getElementById("dex-detail-body").innerHTML = `
-    <div style="text-align:center;">${fishSVG(id, 200)}</div>
+    <div style="text-align:center;">${fishSVG(id, 200, { silhouette: n === 0 })}</div>
+    ${n === 0 ? '<div style="text-align:center; margin-top:2px;"><span class="cond-chip">🕵️ Catch one to reveal its true colours</span></div>' : ""}
     <h2 style="text-align:center;">${sp.name}</h2>
     <div class="mono" style="text-align:center; font-size:.75rem; color:var(--ink-soft);">${sp.latin} · ${LOCS[sp.loc].name} · difficulty ${"●".repeat(sp.diff)}${"○".repeat(3 - sp.diff)}</div>
     ${sp.protected ? '<div style="text-align:center; margin-top:8px;"><span class="cond-chip shield">🛡 Protected — released every time, no exceptions</span></div>'
@@ -4716,6 +4808,8 @@ function renderDexDetail(id) {
     ${full ? `<div class="secret-box"><b>Guide's secret:</b> ${sp.secret}</div>`
            : `<div class="secret-box"><b>Guide's secret:</b> <span class="locked">catch ${3 - n} more to earn Skip's secret</span></div>`}
     ${S.badges.includes(id) ? `<div class="legal-pill ok" style="margin-top:12px;">🏅 ${sp.name} badge earned</div>` : ""}`;
+  Speak.say(sp.name + ". " + sp.dietTxt + ". Eats " + eats.map(b => BAITS[b].name).join(", ")
+    + ". Best spot: " + SPOTS[bestSpot].name + "." + (n === 0 ? " Not caught yet — go get one!" : ""));
   const qb = document.getElementById("btn-quiz");
   qb.style.display = (full && !S.badges.includes(id)) ? "block" : "none";
   qb.onclick = () => startQuiz(id);
@@ -4738,6 +4832,7 @@ function renderQuizQ() {
     <div class="quiz-q">${q}</div>
     <div class="quiz-opts">${opts.map((o, i) => `<button class="qc" data-i="${i}">${o}</button>`).join("")}</div>
     <div id="quiz-fb" style="min-height:1.6em; margin-top:10px; font-weight:700;"></div>`;
+  Speak.say(q + " Is it: " + opts.join("? Or: ") + "?");
   let done = false;
   document.querySelectorAll("#quiz-body .qc").forEach(b => b.addEventListener("click", () => {
     if (done) return; done = true;
@@ -5256,12 +5351,90 @@ document.getElementById("btn-catch-done").addEventListener("click", goDock);
 document.getElementById("btn-dex-back").addEventListener("click", () => { renderBook(); show("book"); });
 document.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click", () => { bookTab = b.dataset.tab; renderBook(); }));
 
+const readBtn = document.getElementById("btn-read");
+function syncReadBtn() { if (readBtn) readBtn.textContent = S.read ? "On 🔊" : "Off"; }
+if (!Speak.ok()) document.getElementById("read-row").style.display = "none";
+readBtn.addEventListener("click", () => {
+  S.read = !S.read; save(); syncReadBtn();
+  if (S.read) Speak.say("G'day! I'll read things out loud for you now."); else Speak.stop();
+});
+
 document.querySelectorAll("#nav button").forEach(b => b.addEventListener("click", () => {
   const n = b.dataset.nav;
   if (n === "dock") goDock();
   if (n === "book") { stopFight(); renderBook(); show("book"); }
+  if (n === "rockpool") { stopFight(); show("rockpool"); renderPool(); }
   if (n === "me") { stopFight(); renderMe(); show("me"); }
 }));
+
+/* ---------- The Rockpool — every species you've caught, swimming ---------- */
+let poolAnim = null;
+function renderPool() {
+  const ids = Object.keys(S.caught).filter(id => S.caught[id] > 0 && SPECIES[id]);
+  document.getElementById("pool-hint").textContent = ids.length
+    ? "Every species you've caught lives here. Tap a fish to say g'day — and give it a name."
+    : "Catch your first fish and it'll appear here, safe and sound.";
+  document.getElementById("pool-card").style.display = "none";
+  const water = document.getElementById("pool-water");
+  water.innerHTML = `
+    <div class="rock" style="left:4%; bottom:-16px; width:120px; height:58px;"></div>
+    <div class="rock" style="right:8%; bottom:-20px; width:170px; height:72px;"></div>
+    <div class="rock" style="left:42%; bottom:-24px; width:90px; height:46px;"></div>
+    ${[9, 16, 48, 74, 84, 92].map(l => `<div class="weed" style="left:${l}%; height:${58 + ((l * 7) % 52)}px; animation-delay:${(l % 5) * 0.45}s"></div>`).join("")}
+    ${[0,1,2,3,4].map(i => `<div class="pool-bubble" style="left:${12 + i * 19}%; animation-delay:${i * 1.7}s; animation-duration:${6 + (i % 3) * 2}s;"></div>`).join("")}`;
+  const fishes = ids.map((id, i) => {
+    const el = document.createElement("div");
+    el.className = "pool-fish";
+    const big = SPECIES[id].maxSize || 40;
+    const w = big > 200 ? 96 : big > 90 ? 78 : big > 45 ? 64 : 52;
+    el.innerHTML = fishSVG(id, w);
+    water.appendChild(el);
+    const f = { el, id, w,
+      x: Math.random() * 0.75 + 0.05, y: 0.10 + ((i * 0.083) % 0.68) + Math.random() * 0.04,
+      vx: (0.018 + Math.random() * 0.022) * (Math.random() < .5 ? -1 : 1),
+      bob: Math.random() * Math.PI * 2, bobSp: 0.8 + Math.random() * 0.6 };
+    el.addEventListener("click", (e) => { e.stopPropagation(); showPoolCard(f); });
+    return f;
+  });
+  cancelAnimationFrame(poolAnim);
+  let last = performance.now();
+  function tick(now) {
+    if (current !== "rockpool") return;
+    const dt = Math.min(50, now - last) / 1000; last = now;
+    const W = water.clientWidth, H = water.clientHeight;
+    for (const f of fishes) {
+      f.x += f.vx * dt;
+      if (f.x < 0.01 && f.vx < 0) f.vx *= -1;
+      if (f.x > 0.99 - f.w / W && f.vx > 0) f.vx *= -1;
+      f.bob += dt * f.bobSp;
+      const px = f.x * W, py = f.y * H + Math.sin(f.bob) * 7;
+      f.el.style.transform = `translate(${px.toFixed(1)}px, ${py.toFixed(1)}px)` + (f.vx < 0 ? " scaleX(-1)" : "");
+    }
+    poolAnim = requestAnimationFrame(tick);
+  }
+  poolAnim = requestAnimationFrame(tick);
+}
+function showPoolCard(f) {
+  const sp = SPECIES[f.id];
+  const nm = S.poolNames[f.id];
+  const card = document.getElementById("pool-card");
+  card.style.display = "block";
+  card.innerHTML = `<div style="display:flex; align-items:center; gap:12px; margin-top:12px;">
+    <div>${fishSVG(f.id, 92)}</div>
+    <div style="flex:1;">
+      <b style="font-family:Fredoka;">${nm || "This " + sp.name.toLowerCase()}</b>
+      <span style="color:var(--ink-soft); font-size:.85rem;">${nm ? " the " + sp.name : " needs a name!"}</span>
+      <div style="display:flex; gap:6px; margin-top:8px;">
+        <input class="tin" id="pool-name-in" placeholder="${nm ? "Rename " + nm : "Give it a name"}" maxlength="12" style="flex:1; margin:0;">
+        <button class="big-btn" id="pool-name-save" style="width:auto; margin:0; padding:10px 16px; font-size:.9rem;">Save</button>
+      </div>
+    </div></div>`;
+  Speak.say(nm ? nm + " the " + sp.name : "A " + sp.name + "!");
+  document.getElementById("pool-name-save").addEventListener("click", () => {
+    const v = document.getElementById("pool-name-in").value.trim();
+    if (v) { S.poolNames[f.id] = v; save(); showPoolCard(f); toast("🐚 " + v + " the " + sp.name + "!"); }
+  });
+}
 
 const reelBtn = document.getElementById("reel-btn");
 function setReelLabel(t) { const el = document.getElementById("reel-label"); if (el) el.textContent = t; }
