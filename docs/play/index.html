@@ -140,6 +140,21 @@
   @keyframes pool-rise { from { transform: translateY(0); opacity: .5; } to { transform: translateY(-460px); opacity: 0; } }
   .pool-fish { position: absolute; left: 0; top: 0; cursor: pointer; will-change: transform; }
   .pool-fish svg { display: block; filter: drop-shadow(0 3px 3px rgba(10,30,40,.25)); }
+  .pool-fish.leaving { transition: opacity 1.4s ease; opacity: 0; }
+  #pool-tabs { margin-bottom: 4px; }
+  #pool-tabs button { font-size: 1.1rem; padding: 6px 4px; }
+  .pool-deco { position: absolute; pointer-events: none; }
+  #pool-shelf { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .shelf-chip { font-family: "Fredoka", sans-serif; font-weight: 600; font-size: .85rem;
+    border: 2px solid var(--line); border-radius: 999px; padding: 8px 14px;
+    background: var(--card); color: var(--ink-soft); cursor: pointer; }
+  .shelf-chip.placed { background: var(--teal); border-color: var(--teal); color: #fff; }
+  .shelf-chip.locked { opacity: .55; }
+  @keyframes swim-off { 0% { transform: translateX(0) rotate(0); opacity: 1; }
+    30% { transform: translateX(30%) rotate(-4deg); }
+    60% { transform: translateX(90%) rotate(3deg); opacity: .9; }
+    100% { transform: translateX(220%) rotate(-2deg); opacity: 0; } }
+  .catch-release svg { animation: swim-off 1.5s ease-in 1 both; }
   /* big-catch celebration */
   #catch-cheer { min-height: 0; }
   #catch-cheer .cheer-banner { text-align: center; font-family: Fredoka, sans-serif; font-weight: 700;
@@ -614,6 +629,7 @@
       <div class="points-pop" id="catch-points"></div>
       <div class="logline" id="catch-log"></div>
       <div class="skip-says" style="text-align:left;"><div class="face">🧢</div><div><b>Skip says:</b> <span id="catch-fact"></span></div></div>
+      <div id="catch-pool-choice"></div>
       <button class="big-btn" id="btn-catch-again">Cast again 🎣</button>
       <button class="big-btn ghost" id="btn-catch-done">Back to the boat ⚓</button>
     </div>
@@ -666,9 +682,18 @@
   <div class="screen" id="scr-rockpool">
     <div class="panel">
       <h2>The Rockpool 🐚</h2>
+      <div class="tabs" id="pool-tabs">
+        <button data-loc="estuary">⚓</button>
+        <button data-loc="reef">🪸</button>
+        <button data-loc="alaska">🏔</button>
+        <button data-loc="caribbean">🏝</button>
+      </div>
       <p class="hint" id="pool-hint"></p>
       <div id="pool-water"></div>
       <div id="pool-card" style="display:none;"></div>
+      <h3 style="margin-top:14px; font-size:1rem;">Make it homely 🏡</h3>
+      <p class="hint" style="margin-top:2px;">Some fish bring their favourite furniture. Tap to place it.</p>
+      <div id="pool-shelf"></div>
     </div>
   </div>
 
@@ -2438,7 +2463,7 @@ let S = null;
 function freshState() {
   return { kp: 0, timeMin: 5.5 * 60, tideOffset: Math.floor(Math.random() * 745),
     loc: "estuary", zoneKp: false, bearKp: false, turtleKp: false, tutSeen: false, sound: true,
-    read: false, poolNames: {},
+    read: false, poolNames: {}, poolFish: {}, poolItems: {},
     caught: {}, best: {}, badges: [], log: [], started: false,
     legends: {}, chal: null, tourney: null, day: 0, wx: null, gear: [] };
 }
@@ -2460,6 +2485,14 @@ function load() {
   if (!S.gear) S.gear = [];
   if (S.read === undefined) S.read = false;
   if (!S.poolNames) S.poolNames = {};
+  if (!S.poolItems) S.poolItems = {};
+  if (!S.poolFish) {   /* migrate: existing catches move into the pool (keepable species only) */
+    S.poolFish = {};
+    for (const k in S.caught) {
+      const sp = SPECIES[k];
+      if (S.caught[k] > 0 && sp && !sp.protected && !sp.shark && !sp.sport) S.poolFish[k] = true;
+    }
+  }
   setTimeout(() => { if (typeof syncReadBtn === "function") syncReadBtn(); }, 0);
   /* quietly grant any tackle already earned by an old save */
   GEAR.forEach(g => { if (!S.gear.includes(g.id) && g.need(S)) S.gear.push(g.id); });
@@ -4549,7 +4582,7 @@ function landFish(spId, sp, size, legendId, beatTax) {
 
   const artEl = document.getElementById("catch-art");
   artEl.innerHTML = fishSVG(spId, 200);
-  artEl.classList.remove("catch-reveal", "catch-leap"); void artEl.offsetWidth;
+  artEl.classList.remove("catch-reveal", "catch-leap", "catch-release"); void artEl.offsetWidth;
   artEl.classList.add("catch-reveal");
   const bigMoment = L || first || isPB;
   if (bigMoment) artEl.classList.add("catch-leap");
@@ -4592,6 +4625,28 @@ function landFish(spId, sp, size, legendId, beatTax) {
   if (isPB && !first && !L) setTimeout(() => AudioFX.fanfare("rank"), 850);
   Speak.say((L ? "You landed " + L.name + "! " : first ? "New species! " : isPB ? "Your biggest ever! " : "")
     + "A " + size + " centimetre " + sp.name + "!");
+  /* keep-or-release: only keepable, legal, not-yet-resident fish get the choice */
+  const pc = document.getElementById("catch-pool-choice");
+  const canKeep = !L && !sp.protected && !sp.shark && !sp.sport && legalOk && !S.poolFish[spId];
+  if (canKeep) {
+    pc.innerHTML = `<div style="margin-top:12px; text-align:center;"><b style="font-family:Fredoka;">What will you do with it?</b>
+      <div style="display:flex; gap:8px; margin-top:8px;">
+        <button class="big-btn" id="btn-pool-add" style="margin:0; flex:1; font-size:.95rem;">🐚 My rockpool</button>
+        <button class="big-btn ghost" id="btn-pool-rel" style="margin:0; flex:1; font-size:.95rem;">🌊 Release it</button>
+      </div></div>`;
+    document.getElementById("btn-pool-add").addEventListener("click", () => {
+      S.poolFish[spId] = true; save();
+      pc.innerHTML = `<div class="legal-pill ok" style="margin-top:10px;">🐚 Settled into your ${LOCS[sp.loc].name.replace(/^The /, "")} rockpool!</div>`;
+      const unlocked = poolItemsUnlockedBy(spId).filter(it => !(S.poolItems[sp.loc] || []).includes(it.id));
+      if (unlocked.length) setTimeout(() => toast("🏡 New rockpool item unlocked — " + unlocked[0].ico + " " + unlocked[0].name + "!"), 900);
+    });
+    document.getElementById("btn-pool-rel").addEventListener("click", () => {
+      artEl.classList.remove("catch-leap");
+      void artEl.offsetWidth; artEl.classList.add("catch-release");
+      pc.innerHTML = `<div class="legal-pill ok" style="margin-top:10px;">🌊 Off it glides — see you again someday, bigger!</div>`;
+      Speak.say("Off it glides!");
+    });
+  } else pc.innerHTML = "";
   if (L) { setTimeout(() => AudioFX.fanfare("rank"), 900); setTimeout(() => toast("🏅 " + L.name + " is yours!"), 1400); }
   lockButtons(["btn-catch-again", "btn-catch-done"], L ? 2600 : 1600);
   if (S.caught[spId] === 3) setTimeout(() => toast("📓 " + sp.name + " secret + quiz unlocked!"), 1200);
@@ -5363,56 +5418,146 @@ document.querySelectorAll("#nav button").forEach(b => b.addEventListener("click"
   const n = b.dataset.nav;
   if (n === "dock") goDock();
   if (n === "book") { stopFight(); renderBook(); show("book"); }
-  if (n === "rockpool") { stopFight(); show("rockpool"); renderPool(); }
+  if (n === "rockpool") { stopFight(); poolLoc = S.loc; show("rockpool"); renderPool(); }
   if (n === "me") { stopFight(); renderMe(); show("me"); }
 }));
 
-/* ---------- The Rockpool — every species you've caught, swimming ---------- */
-let poolAnim = null;
+/* ---------- The Rockpool — one pool per location, real habits, homely upgrades ---------- */
+const POOL_STYLE = {
+  estuary:   { g: "linear-gradient(#C8E8EC 0%, #7FBFCB 16%, #2E7A8C 64%, #1F5866 100%)", sand: "#C9B489" },
+  reef:      { g: "linear-gradient(#D6F4F2 0%, #5EC4CE 14%, #1E8FA6 60%, #0F5A68 100%)", sand: "#EADFC2" },
+  alaska:    { g: "linear-gradient(#DCE6E8 0%, #8FAEB8 18%, #48707E 62%, #26414B 100%)", sand: "#8A8578" },
+  caribbean: { g: "linear-gradient(#DEF6F6 0%, #5ED4DC 14%, #28A8BE 58%, #0E6474 100%)", sand: "#F0E6C6" },
+};
+const POOL_ITEMS = [
+  { id: "sand",     loc: "estuary", name: "Sand patch",      ico: "🏖", sp: ["flathead", "whiting"], fact: "Flathead bury themselves in the sand with just their eyes poking out, waiting to ambush." },
+  { id: "seagrass", loc: "estuary", name: "Seagrass meadow", ico: "🌿", sp: ["squid", "garfish"], fact: "Seagrass is the estuary's nursery — squid hang their eggs in it and baby fish hide there." },
+  { id: "oyster",   loc: "estuary", name: "Oyster post",     ico: "🦪", sp: ["bream"], fact: "Bream crunch oysters and crabs right off the racks with special crusher teeth." },
+  { id: "bommie",   loc: "reef", name: "Coral bommie",   ico: "🪸", sp: ["coraltrout", "footballer", "peacockcod"], fact: "Every coral trout owns a bommie — hook one and it bolts straight back home." },
+  { id: "ledge",    loc: "reef", name: "Cave ledge",     ico: "🪨", sp: ["groper", "redemperor", "nannygai"], fact: "Big reef fish tuck under dark ledges through the bright midday, then patrol at dusk." },
+  { id: "plate",    loc: "reef", name: "Plate coral",    ico: "🐚", sp: ["wrasse", "trigger"], fact: "Wrasse actually go to sleep at night, tucked into a coral crevice like a bunk bed." },
+  { id: "gravel",   loc: "alaska", name: "Gravel bed",   ico: "⚪", sp: ["king", "sockeye", "coho", "pink"], fact: "Salmon lay their eggs in clean cold gravel — every salmon story starts on a gravel bed." },
+  { id: "kelp",     loc: "alaska", name: "Kelp forest",  ico: "🌿", sp: ["lingcod", "yelloweye"], fact: "Kelp forests are ambush country — lingcod melt into the fronds and wait." },
+  { id: "log",      loc: "alaska", name: "Sunken log",   ico: "🪵", sp: ["rainbow", "dolly", "grayling"], fact: "River fish hold behind sunken logs where the current can't push them around." },
+  { id: "tgrass",   loc: "caribbean", name: "Turtle-grass flat", ico: "🌱", sp: ["bonefish", "permit"], fact: "Bonefish tip tail-up on the grass flats, digging crabs — that's what the guides look for." },
+  { id: "sargassum",loc: "caribbean", name: "Sargassum weed",    ico: "🌾", sp: ["mahi"], fact: "Out in the open blue, mahi-mahi shelter under floating sargassum weed — find the weed, find the fish." },
+  { id: "wall",     loc: "caribbean", name: "Reef wall",         ico: "🧱", sp: ["yellowtail", "mutton", "nassau"], fact: "Snappers stack up along the reef wall where the current delivers dinner." },
+];
+const POOL_DECO_HTML = {
+  sand:     '<div class="pool-deco" style="left:6%; bottom:0; width:44%; height:26px; background:#D8C49A; border-radius:100% 100% 0 0; opacity:.85;"></div>',
+  seagrass: [22,27,31,36].map(l => `<div class="weed" style="left:${l}%; height:${86 + (l % 4) * 14}px; width:6px; background:#4E9A6E; animation-delay:${(l % 3) * .5}s"></div>`).join(""),
+  oyster:   '<div class="pool-deco" style="right:14%; bottom:0; width:14px; height:96px; background:#6A5138; border-radius:4px 4px 0 0;"></div><div class="pool-deco" style="right:12.2%; bottom:70px; width:30px; height:16px; background:#B8B0A0; border-radius:50%;"></div>',
+  bommie:   '<div class="pool-deco" style="left:10%; bottom:-6px; width:110px; height:74px; background:radial-gradient(circle at 35% 30%, #E88A6A, #C25A48); border-radius:48% 52% 40% 42%;"></div><div class="pool-deco" style="left:20%; bottom:-2px; width:64px; height:44px; background:radial-gradient(circle at 40% 30%, #E8B060, #C08040); border-radius:50% 46% 40% 44%;"></div>',
+  ledge:    '<div class="pool-deco" style="right:6%; bottom:0; width:150px; height:56px; background:#4A4640; border-radius:60% 40% 0 0; box-shadow:inset 0 -26px 22px rgba(0,0,0,.55);"></div>',
+  plate:    '<div class="pool-deco" style="left:52%; bottom:8px; width:80px; height:14px; background:#C98AA8; border-radius:50%;"></div><div class="pool-deco" style="left:56%; bottom:24px; width:56px; height:11px; background:#D8A0B8; border-radius:50%;"></div>',
+  gravel:   '<div class="pool-deco" style="left:20%; bottom:0; width:60%; height:16px; background:repeating-radial-gradient(circle at 10px 8px, #A8A296 0 5px, #8A8478 5px 10px); border-radius:8px 8px 0 0; opacity:.9;"></div>',
+  kelp:     [8,14,88,94].map(l => `<div class="weed" style="left:${l}%; height:${150 + (l % 5) * 18}px; width:14px; background:#5A7A46; animation-delay:${(l % 4) * .6}s"></div>`).join(""),
+  log:      '<div class="pool-deco" style="left:34%; bottom:2px; width:170px; height:26px; background:linear-gradient(#7A5A3E, #543E2A); border-radius:13px; transform:rotate(-4deg);"></div>',
+  tgrass:   [10,15,20,25,30,35].map(l => `<div class="weed" style="left:${l}%; height:${44 + (l % 5) * 8}px; width:5px; background:#7AB86A; animation-delay:${(l % 3) * .4}s"></div>`).join(""),
+  sargassum:'<div class="pool-deco" style="left:12%; top:2px; width:120px; height:20px; background:#9A8A3E; border-radius:10px; opacity:.8;"></div><div class="pool-deco" style="left:48%; top:8px; width:80px; height:14px; background:#AA9A48; border-radius:8px; opacity:.7;"></div>',
+  wall:     '<div class="pool-deco" style="right:0; bottom:0; width:70px; height:78%; background:linear-gradient(#3E5A62, #2A4048); border-radius:24px 0 0 0; box-shadow:inset 6px 0 12px rgba(0,0,0,.3);"></div>',
+};
+function poolZone(id) {
+  const sh = ART[id].shape;
+  if (["flat", "flatfish"].includes(sh)) return "bottom";
+  if (["shark", "hammer", "groper", "lingcod"].includes(sh)) return "low";
+  if (["needle", "mackerel", "cuda", "mahi", "sailfish", "marlin", "tarpon"].includes(sh)) return "high";
+  if (sh === "squid") return "drift";
+  return "mid";
+}
+function poolFishSize(sp) {
+  return Math.max(44, Math.min(150, Math.round(24 + Math.sqrt(sp.maxSize || 40) * 5.6)));
+}
+function poolItemUnlocked(it) { return it.sp.some(id => S.poolFish[id]); }
+function poolItemsUnlockedBy(spId) { return POOL_ITEMS.filter(it => it.sp.includes(spId)); }
+
+let poolAnim = null, poolLoc = "estuary", poolFishes = [];
 function renderPool() {
-  const ids = Object.keys(S.caught).filter(id => S.caught[id] > 0 && SPECIES[id]);
+  document.querySelectorAll("#pool-tabs button").forEach(b => b.classList.toggle("on", b.dataset.loc === poolLoc));
+  const ids = Object.keys(S.poolFish).filter(id => S.poolFish[id] && SPECIES[id] && SPECIES[id].loc === poolLoc);
   document.getElementById("pool-hint").textContent = ids.length
-    ? "Every species you've caught lives here. Tap a fish to say g'day — and give it a name."
-    : "Catch your first fish and it'll appear here, safe and sound.";
+    ? LOCS[poolLoc].name + " pool — tap a fish to say g'day, name it, or set it free."
+    : "No fish from " + LOCS[poolLoc].name + " yet — catch one and choose to keep it here!";
   document.getElementById("pool-card").style.display = "none";
   const water = document.getElementById("pool-water");
+  const st = POOL_STYLE[poolLoc];
+  water.style.background = st.g;
+  const placed = S.poolItems[poolLoc] || [];
   water.innerHTML = `
-    <div class="rock" style="left:4%; bottom:-16px; width:120px; height:58px;"></div>
-    <div class="rock" style="right:8%; bottom:-20px; width:170px; height:72px;"></div>
-    <div class="rock" style="left:42%; bottom:-24px; width:90px; height:46px;"></div>
-    ${[9, 16, 48, 74, 84, 92].map(l => `<div class="weed" style="left:${l}%; height:${58 + ((l * 7) % 52)}px; animation-delay:${(l % 5) * 0.45}s"></div>`).join("")}
+    <div class="pool-deco" style="left:0; bottom:0; width:100%; height:14px; background:${st.sand}; opacity:.9;"></div>
+    <div class="rock" style="left:4%; bottom:-16px; width:110px; height:52px;"></div>
+    <div class="rock" style="right:30%; bottom:-20px; width:150px; height:64px;"></div>
+    ${[9, 46, 78].map(l => `<div class="weed" style="left:${l}%; height:${52 + ((l * 7) % 44)}px; animation-delay:${(l % 5) * 0.45}s"></div>`).join("")}
+    ${placed.map(pid => POOL_DECO_HTML[pid] || "").join("")}
     ${[0,1,2,3,4].map(i => `<div class="pool-bubble" style="left:${12 + i * 19}%; animation-delay:${i * 1.7}s; animation-duration:${6 + (i % 3) * 2}s;"></div>`).join("")}`;
-  const fishes = ids.map((id, i) => {
+  poolFishes = ids.map((id, i) => {
+    const sp = SPECIES[id];
     const el = document.createElement("div");
     el.className = "pool-fish";
-    const big = SPECIES[id].maxSize || 40;
-    const w = big > 200 ? 96 : big > 90 ? 78 : big > 45 ? 64 : 52;
+    const w = poolFishSize(sp);
     el.innerHTML = fishSVG(id, w);
     water.appendChild(el);
-    const f = { el, id, w,
-      x: Math.random() * 0.75 + 0.05, y: 0.10 + ((i * 0.083) % 0.68) + Math.random() * 0.04,
-      vx: (0.018 + Math.random() * 0.022) * (Math.random() < .5 ? -1 : 1),
-      bob: Math.random() * Math.PI * 2, bobSp: 0.8 + Math.random() * 0.6 };
-    el.addEventListener("click", (e) => { e.stopPropagation(); showPoolCard(f); });
+    const zone = poolZone(id);
+    const band = { bottom: [0.90, 0.90], low: [0.62, 0.78], high: [0.05, 0.20], drift: [0.28, 0.55], mid: [0.22, 0.62] }[zone];
+    const f = { el, id, w, zone,
+      x: Math.random() * 0.7 + 0.08,
+      y: band[0] + (band[1] - band[0]) * ((i * 0.37) % 1),
+      vx: (zone === "bottom" ? 0.003 : zone === "drift" ? 0.012 : 0.016 + Math.random() * 0.022) * (Math.random() < .5 ? -1 : 1),
+      bob: Math.random() * Math.PI * 2,
+      bobSp: zone === "bottom" ? 0 : zone === "drift" ? 1.4 : 0.8 + Math.random() * 0.6,
+      bobAmp: zone === "bottom" ? 0 : zone === "drift" ? 12 : 7,
+      leaving: false };
+    el.addEventListener("click", (e) => { e.stopPropagation(); if (!f.leaving) showPoolCard(f); });
     return f;
   });
+  renderPoolShelf();
   cancelAnimationFrame(poolAnim);
   let last = performance.now();
   function tick(now) {
     if (current !== "rockpool") return;
     const dt = Math.min(50, now - last) / 1000; last = now;
     const W = water.clientWidth, H = water.clientHeight;
-    for (const f of fishes) {
-      f.x += f.vx * dt;
-      if (f.x < 0.01 && f.vx < 0) f.vx *= -1;
-      if (f.x > 0.99 - f.w / W && f.vx > 0) f.vx *= -1;
+    for (const f of poolFishes) {
+      if (f.leaving) { f.x += f.vx * dt; }
+      else {
+        f.x += f.vx * dt;
+        if (f.x < 0.01 && f.vx < 0) f.vx *= -1;
+        if (f.x > 0.99 - f.w / W && f.vx > 0) f.vx *= -1;
+      }
       f.bob += dt * f.bobSp;
-      const px = f.x * W, py = f.y * H + Math.sin(f.bob) * 7;
-      f.el.style.transform = `translate(${px.toFixed(1)}px, ${py.toFixed(1)}px)` + (f.vx < 0 ? " scaleX(-1)" : "");
+      const py = (f.zone === "bottom" ? H - f.w * 0.5 - 12 : f.y * H) + Math.sin(f.bob) * f.bobAmp;
+      f.el.style.transform = `translate(${(f.x * W).toFixed(1)}px, ${py.toFixed(1)}px)` + (f.vx < 0 ? " scaleX(-1)" : "");
     }
     poolAnim = requestAnimationFrame(tick);
   }
   poolAnim = requestAnimationFrame(tick);
+}
+function renderPoolShelf() {
+  const items = POOL_ITEMS.filter(it => it.loc === poolLoc);
+  const placed = S.poolItems[poolLoc] || [];
+  document.getElementById("pool-shelf").innerHTML = items.map(it => {
+    const un = poolItemUnlocked(it);
+    const on = placed.includes(it.id);
+    return `<button class="shelf-chip ${on ? "placed" : ""} ${un ? "" : "locked"}" data-item="${it.id}">
+      ${un ? "" : "🔒 "}${it.ico} ${it.name}</button>`;
+  }).join("");
+  document.querySelectorAll("#pool-shelf .shelf-chip").forEach(b => b.addEventListener("click", () => {
+    const it = POOL_ITEMS.find(x => x.id === b.dataset.item);
+    if (!poolItemUnlocked(it)) {
+      const need = it.sp.find(id => !S.poolFish[id]);
+      toast("🔒 Add a " + SPECIES[need].name.toLowerCase() + " to your pool to unlock this");
+      return;
+    }
+    const arr = S.poolItems[poolLoc] = S.poolItems[poolLoc] || [];
+    const i = arr.indexOf(it.id);
+    if (i >= 0) arr.splice(i, 1);
+    else { arr.push(it.id); toast(it.ico + " " + it.fact); Speak.say(it.fact); addKpOnceItem(it.id); }
+    save(); renderPool();
+  }));
+}
+function addKpOnceItem(id) {
+  S.poolItemKp = S.poolItemKp || [];
+  if (!S.poolItemKp.includes(id)) { S.poolItemKp.push(id); addKp(5, "made the rockpool homely"); }
 }
 function showPoolCard(f) {
   const sp = SPECIES[f.id];
@@ -5428,13 +5573,29 @@ function showPoolCard(f) {
         <input class="tin" id="pool-name-in" placeholder="${nm ? "Rename " + nm : "Give it a name"}" maxlength="12" style="flex:1; margin:0;">
         <button class="big-btn" id="pool-name-save" style="width:auto; margin:0; padding:10px 16px; font-size:.9rem;">Save</button>
       </div>
+      <button class="big-btn ghost" id="pool-free" style="width:auto; margin:8px 0 0; padding:8px 14px; font-size:.85rem;">🌊 Set it free</button>
     </div></div>`;
   Speak.say(nm ? nm + " the " + sp.name : "A " + sp.name + "!");
   document.getElementById("pool-name-save").addEventListener("click", () => {
     const v = document.getElementById("pool-name-in").value.trim();
     if (v) { S.poolNames[f.id] = v; save(); showPoolCard(f); toast("🐚 " + v + " the " + sp.name + "!"); }
   });
+  document.getElementById("pool-free").addEventListener("click", () => {
+    card.style.display = "none";
+    f.leaving = true;
+    f.vx = Math.abs(f.vx || 0.03) * 8 + 0.25;   /* swims off to the right, fading */
+    f.el.classList.add("leaving");
+    toast("🌊 " + (nm ? nm + " the " + sp.name : "The " + sp.name) + " swims home to the wild — bye!");
+    Speak.say("Off it glides. Bye bye!");
+    setTimeout(() => {
+      delete S.poolFish[f.id]; delete S.poolNames[f.id]; save();
+      if (current === "rockpool") renderPool();
+    }, 1600);
+  });
 }
+document.querySelectorAll("#pool-tabs button").forEach(b => b.addEventListener("click", () => {
+  poolLoc = b.dataset.loc; renderPool();
+}));
 
 const reelBtn = document.getElementById("reel-btn");
 function setReelLabel(t) { const el = document.getElementById("reel-label"); if (el) el.textContent = t; }
