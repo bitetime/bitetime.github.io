@@ -1,0 +1,23 @@
+{
+  "appId": "com.hamelsmith.bitetime",
+  "appName": "Bite Time",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#14303C"
+  },
+  "android": {
+    "backgroundColor": "#14303C"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1200,
+      "backgroundColor": "#14303C",
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#F1F4EF"
+    }
+  }
+}

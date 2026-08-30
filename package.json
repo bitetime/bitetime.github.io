@@ -1,0 +1,21 @@
+{
+  "name": "bite-time",
+  "version": "1.0.0",
+  "description": "Bite Time — the fishing game where knowing your fish is the upgrade",
+  "private": true,
+  "scripts": {
+    "sync": "mkdir -p www && cp index.html www/index.html && npx cap copy",
+    "ios": "npm run sync && npx cap open ios",
+    "android": "npm run sync && npx cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.5.0",
+    "@capacitor/cli": "^8.5.0",
+    "@capacitor/core": "^8.5.0",
+    "@capacitor/haptics": "^8.0.2",
+    "@capacitor/ios": "^8.5.0",
+    "@capacitor/preferences": "^8.0.1",
+    "@capacitor/splash-screen": "^8.0.2",
+    "@capacitor/status-bar": "^8.0.3"
+  }
+}
