@@ -1,30 +1,320 @@
 <!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bite Time</title>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bite Time — Calm, real fishing for kids</title>
+<meta name="description" content="Built by a dad and his 7-year-old son. Real fish, real tides, no ads and no flashing lights — just calm water and the quiet thrill of the bite.">
+<meta property="og:title" content="Bite Time — Calm, real fishing for kids">
+<meta property="og:description" content="Real fish, real tides, no ads. The calm, educational fishing game for kids.">
+<meta property="og:image" content="https://bitetime.github.io/assets/icon-fish.png">
+<meta property="og:type" content="website">
+<link rel="icon" type="image/png" href="assets/icon-fish.png">
+<link rel="apple-touch-icon" href="assets/icon-fish.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
 <style>
-  body { margin:0; background:#F2F1E9; color:#1A2E38; font-family:"Atkinson Hyperlegible",sans-serif; line-height:1.6; }
-  header { background:#14303C; padding:28px 20px; text-align:center; }
-  header .wordmark { font-family:Fredoka,sans-serif; font-weight:700; font-size:2rem; }
-  header .wordmark .b { color:#F5F1E4; } header .wordmark .t { color:#F07A28; }
-  header p { color:#9BB8C4; margin:6px 0 0; font-size:.95rem; }
-  main { max-width:640px; margin:0 auto; padding:32px 20px 64px; }
-  h1 { font-family:Fredoka,sans-serif; font-size:1.5rem; }
-  a { color:#E8630A; }
-  nav { text-align:center; margin-top:10px; }
-  nav a { color:#9BB8C4; margin:0 10px; font-size:.9rem; }
-  .card { background:#fff; border-radius:14px; padding:20px 24px; margin:16px 0; box-shadow:0 2px 6px rgba(26,46,56,.08); }
-</style></head><body>
-<header>
-  <div class="wordmark"><span class="b">BITE</span> <span class="t">TIME</span></div>
-  <p>Calm, real fishing for kids &mdash; built by a dad and his 7-year-old son</p>
-  <nav><a href="index.html">Home</a><a href="support.html">Support</a><a href="privacy.html">Privacy</a></nav>
-</header>
-<main>
-<h1>G'day, angler</h1>
-<div class="card">
-<p><b>Bite Time</b> is an educational fishing game for kids 7+. Real Australian, Alaskan and Caribbean species, real tides and moon phases, real fishing knowledge &mdash; no ads, no loot boxes, no flashing lights. In Bite Time, <i>knowledge is the upgrade</i>: read the notebook, learn what each fish eats, rig up right, and the bites come.</p>
-<p>Available for iPhone and iPad on the App Store.</p>
-</div></main>
-</body></html>
+  :root {
+    --navy:#14303C; --ink:#1A2E38; --paper:#F2F1E9; --cream:#F5F1E4;
+    --orange:#E8630A; --orange-bright:#F07A28; --teal:#2E7080; --muted:#9BB8C4;
+    --radius:14px; --shadow:0 2px 6px rgba(26,46,56,.08);
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink);
+    font-family:"Atkinson Hyperlegible",sans-serif; line-height:1.6; font-size:17px; }
+  h1,h2,h3 { font-family:Fredoka,sans-serif; line-height:1.2; margin:0 0 .5em; }
+  img { max-width:100%; display:block; }
+  a { color:var(--orange); }
+  .wrap { max-width:1060px; margin:0 auto; padding:0 20px; }
+
+  /* ---------- header / hero ---------- */
+  .hero { background:var(--navy); color:var(--cream); overflow:hidden;
+    background-image:radial-gradient(ellipse 120% 60% at 50% -10%, #1d4353 0%, var(--navy) 70%); }
+  .topnav { display:flex; align-items:center; justify-content:space-between; padding:18px 0; }
+  .topnav .mark { font-family:Fredoka,sans-serif; font-weight:700; font-size:1.25rem;
+    text-decoration:none; letter-spacing:.02em; }
+  .topnav .mark .b { color:var(--cream); } .topnav .mark .t { color:var(--orange-bright); }
+  .topnav nav a { color:var(--muted); text-decoration:none; margin-left:18px; font-size:.95rem; }
+  .topnav nav a:hover { color:var(--cream); }
+  .hero-inner { display:flex; align-items:center; gap:40px; padding:32px 0 0; }
+  .hero-copy { flex:1 1 420px; padding-bottom:56px; }
+  .wordmark { font-family:Fredoka,sans-serif; font-weight:700; font-size:clamp(2.6rem,8vw,4.2rem);
+    letter-spacing:.02em; line-height:1.05; margin:0 0 10px; }
+  .wordmark .b { color:var(--cream); } .wordmark .t { color:var(--orange-bright); }
+  .tagline { font-family:Fredoka,sans-serif; font-weight:600; font-size:clamp(1.25rem,4vw,1.6rem);
+    color:var(--cream); margin:0 0 14px; }
+  .hero-sub { color:var(--muted); max-width:44ch; margin:0 0 26px; font-size:1.05rem; }
+  .cta-row { display:flex; flex-wrap:wrap; align-items:center; gap:14px; }
+  .btn-play { display:inline-block; background:var(--orange); color:#fff; text-decoration:none;
+    font-family:Fredoka,sans-serif; font-weight:600; font-size:1.05rem;
+    padding:14px 26px; border-radius:12px; box-shadow:0 3px 10px rgba(0,0,0,.25); }
+  .btn-play:hover { background:var(--orange-bright); }
+  .badge-link { display:inline-block; line-height:0; border-radius:9px; }
+  .badge-soon { opacity:.88; }
+  .store-note { flex-basis:100%; color:var(--muted); font-size:.85rem; margin:2px 0 0; }
+  .hero-shot { flex:0 0 290px; align-self:flex-end; }
+  .hero-shot img { width:290px; border-radius:28px 28px 0 0; border:6px solid #0d222c;
+    border-bottom:none; box-shadow:0 -8px 40px rgba(0,0,0,.35); }
+  @media (max-width:760px) {
+    .hero-inner { flex-direction:column; gap:28px; padding-top:22px; }
+    .hero-copy { padding-bottom:0; text-align:center; }
+    .hero-sub { margin-left:auto; margin-right:auto; }
+    .cta-row { justify-content:center; }
+    .hero-shot { flex-basis:auto; }
+    .hero-shot img { width:230px; }
+    .topnav nav a { margin-left:12px; font-size:.9rem; }
+  }
+
+  /* ---------- sections ---------- */
+  section { padding:56px 0; }
+  section h2 { font-size:clamp(1.5rem,4.5vw,2rem); color:var(--ink); }
+  .kicker { font-family:Fredoka,sans-serif; font-weight:600; color:var(--teal);
+    text-transform:uppercase; letter-spacing:.12em; font-size:.8rem; margin:0 0 6px; }
+  .lede { max-width:60ch; color:#41606d; margin-top:-4px; }
+
+  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:16px; margin-top:26px; }
+  .card { background:#fff; border-radius:var(--radius); padding:22px; box-shadow:var(--shadow); }
+  .card .emoji { font-size:1.7rem; line-height:1; margin-bottom:10px; }
+  .card h3 { font-size:1.05rem; font-weight:600; margin-bottom:6px; }
+  .card p { margin:0; font-size:.92rem; color:#41606d; }
+
+  /* how it works */
+  .steps { counter-reset:step; display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:16px; margin-top:26px; }
+  .step { background:#fff; border-radius:var(--radius); padding:22px; box-shadow:var(--shadow); position:relative; }
+  .step::before { counter-increment:step; content:counter(step);
+    font-family:Fredoka,sans-serif; font-weight:700; font-size:.95rem; color:#fff;
+    background:var(--teal); width:30px; height:30px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center; margin-bottom:12px; }
+  .step h3 { font-size:1.02rem; font-weight:600; margin-bottom:6px; }
+  .step p { margin:0; font-size:.92rem; color:#41606d; }
+
+  /* gallery */
+  .gallery-sec { background:var(--navy); color:var(--cream); }
+  .gallery-sec h2 { color:var(--cream); }
+  .gallery-sec .kicker { color:var(--muted); }
+  .gallery { display:flex; gap:18px; overflow-x:auto; padding:26px 20px 18px;
+    scroll-snap-type:x mandatory; -webkit-overflow-scrolling:touch; }
+  .shot { flex:0 0 auto; scroll-snap-align:center; text-align:center; }
+  .shot img { height:420px; width:auto; border-radius:16px; box-shadow:0 6px 24px rgba(0,0,0,.35); margin:0 auto; }
+  .shot figcaption { color:var(--muted); font-size:.85rem; margin-top:12px; max-width:220px;
+    margin-left:auto; margin-right:auto; }
+  .shot.wide figcaption { max-width:320px; }
+  .swipe-hint { text-align:center; color:var(--muted); font-size:.8rem; margin:4px 0 0; }
+  @media (min-width:900px) { .shot img { height:480px; } }
+
+  /* locations */
+  .locs { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:16px; margin-top:26px; }
+  .loc { border-radius:var(--radius); padding:22px; color:#fff; min-height:120px;
+    display:flex; flex-direction:column; justify-content:flex-end; box-shadow:var(--shadow); }
+  .loc h3 { font-size:1.15rem; margin:0 0 4px; }
+  .loc p { margin:0; font-size:.88rem; opacity:.92; }
+  .loc.estuary { background:linear-gradient(160deg,#7a9c66,#4e7050); }
+  .loc.reef { background:linear-gradient(160deg,#2E7080,#1d4a56); }
+  .loc.alaska { background:linear-gradient(160deg,#5c7d95,#31505f); }
+  .loc.caribbean { background:linear-gradient(160deg,#2f89a8,#175b74); }
+  .stats { display:flex; flex-wrap:wrap; gap:12px 36px; margin-top:30px; }
+  .stat b { font-family:Fredoka,sans-serif; font-weight:700; font-size:1.6rem; color:var(--orange); display:block; line-height:1.1; }
+  .stat span { font-size:.88rem; color:#41606d; }
+
+  /* story */
+  .story { background:#fff; border-radius:var(--radius); box-shadow:var(--shadow);
+    padding:34px; display:flex; gap:28px; align-items:center; }
+  .story img { width:110px; height:110px; border-radius:24px; flex-shrink:0; }
+  .story p { margin:0 0 12px; } .story p:last-child { margin:0; }
+  .story .sign { font-family:Fredoka,sans-serif; font-weight:600; color:var(--teal); }
+  @media (max-width:640px) { .story { flex-direction:column; text-align:center; } }
+
+  /* final cta */
+  .final { text-align:center; }
+  .final .cta-row { justify-content:center; margin-top:24px; }
+
+  /* footer */
+  footer { background:var(--navy); color:var(--muted); text-align:center; padding:36px 20px; font-size:.9rem; }
+  footer a { color:var(--muted); margin:0 10px; }
+  footer a:hover { color:var(--cream); }
+  footer .fine { margin-top:14px; font-size:.8rem; opacity:.8; }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="wrap">
+    <div class="topnav">
+      <a class="mark" href="index.html"><span class="b">BITE</span> <span class="t">TIME</span></a>
+      <nav>
+        <a href="play/">Play</a>
+        <a href="support.html">Support</a>
+        <a href="privacy.html">Privacy</a>
+      </nav>
+    </div>
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <h1 class="wordmark"><span class="b">BITE</span> <span class="t">TIME</span></h1>
+        <p class="tagline">Calm, real fishing for kids</p>
+        <p class="hero-sub">Built by a dad and his 7-year-old son. Real fish, real tides, no ads
+          and no flashing lights &mdash; just calm water and the quiet thrill of the bite.</p>
+        <div class="cta-row">
+          <!-- APP STORE BADGE — app is in review. When it goes live, change the small
+               line below from "Coming soon to the" to "Download on the" (both hero + final CTA). -->
+          <a class="badge-link badge-soon" href="https://apps.apple.com/app/id6806494059" aria-label="Coming soon to the App Store">
+            <svg width="180" height="60" viewBox="0 0 180 60" xmlns="http://www.w3.org/2000/svg" role="img">
+              <rect width="180" height="60" rx="9" fill="#000"/>
+              <rect x=".75" y=".75" width="178.5" height="58.5" rx="8.25" fill="none" stroke="#a6a6a6" stroke-width="1.5"/>
+              <path fill="#fff" transform="translate(15,15) scale(1.85)" d="M13.05 8.1c-.02-2.22 1.81-3.29 1.9-3.34-1.04-1.52-2.65-1.72-3.22-1.75-1.37-.14-2.67.8-3.37.8-.7 0-1.77-.78-2.9-.76-1.5.02-2.87.87-3.64 2.2-1.55 2.69-.4 6.67 1.12 8.85.74 1.07 1.62 2.27 2.78 2.23 1.11-.05 1.54-.72 2.88-.72 1.35 0 1.73.72 2.9.7 1.2-.02 1.96-1.09 2.7-2.16.85-1.24 1.2-2.44 1.22-2.5-.03-.02-2.34-.9-2.37-3.55zM10.83 1.56C11.44.82 11.85-.2 11.74-1.24c-.88.04-1.95.59-2.58 1.33-.57.65-1.06 1.7-.93 2.7.98.08 1.99-.5 2.6-1.23z"/>
+              <text x="52" y="26" fill="#fff" font-family="-apple-system,'Helvetica Neue',Helvetica,Arial,sans-serif" font-size="11">Coming soon to the</text>
+              <text x="52" y="45" fill="#fff" font-family="-apple-system,'Helvetica Neue',Helvetica,Arial,sans-serif" font-size="20" font-weight="600">App Store</text>
+            </svg>
+          </a>
+          <a class="btn-play" href="play/">Play free in your browser</a>
+          <p class="store-note">iPhone &amp; iPad app is in review &mdash; the browser version is the full game, free.</p>
+        </div>
+      </div>
+      <div class="hero-shot">
+        <img src="assets/iphone-1-dock.png" alt="Bite Time dock at dawn with tide, moon and weather cards" width="290">
+      </div>
+    </div>
+  </div>
+</div>
+
+<section>
+  <div class="wrap">
+    <p class="kicker">For parents</p>
+    <h2>Why parents love it</h2>
+    <p class="lede">Most fishing games are slot machines with fins &mdash; flashing jackpots, timers,
+      coins, and gear you buy to win. Bite Time is the opposite. Parents can hand this one
+      over without worrying. Kids just think they're fishing.</p>
+    <div class="cards">
+      <div class="card"><div class="emoji">&#128683;</div><h3>No ads, ever</h3>
+        <p>Nothing flashes, nags or interrupts. Just water, weather and fish.</p></div>
+      <div class="card"><div class="emoji">&#128176;</div><h3>No purchases</h3>
+        <p>No loot boxes, no coins, no gear you buy to win. Knowledge is the only upgrade.</p></div>
+      <div class="card"><div class="emoji">&#128274;</div><h3>Nothing collected</h3>
+        <p>No accounts, no analytics, no tracking. Saves stay on the device &mdash; and it works offline.</p></div>
+      <div class="card"><div class="emoji">&#128031;</div><h3>Real fish science</h3>
+        <p>Every fish has a real diet, real habits, real seasons and a real legal size.</p></div>
+      <div class="card"><div class="emoji">&#127754;</div><h3>Calm by design</h3>
+        <p>Soft, hand-drawn illustration and gentle synthesised sound. Nothing over-stimulates.</p></div>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <p class="kicker">Knowledge is the upgrade</p>
+    <h2>How it works</h2>
+    <p class="lede">Get it wrong and the fish tells you why; get it right and you'll know
+      exactly what you did.</p>
+    <div class="steps">
+      <div class="step"><h3>Read the notebook</h3>
+        <p>A field-guide with every species &mdash; what it eats, where it sits, when it bites.</p></div>
+      <div class="step"><h3>Rig up</h3>
+        <p>Choose your spot, your bait, your hook and line to match your target.</p></div>
+      <div class="step"><h3>Read the water</h3>
+        <p>Check the tide, the moon, the weather and the season. Cast at the signs &mdash; birds working, bait showering.</p></div>
+      <div class="step"><h3>Fight the fish</h3>
+        <p>Set the hook at the right moment, ease off when the fish runs, use your drag like a real angler.</p></div>
+      <div class="step"><h3>Log the catch</h3>
+        <p>Measure every catch, release the undersized, and record your personal bests.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="gallery-sec">
+  <div class="wrap">
+    <p class="kicker">In the game</p>
+    <h2>Have a look around</h2>
+  </div>
+  <div class="gallery">
+    <figure class="shot"><img src="assets/iphone-1-dock.png" loading="lazy" alt="Dock at dawn with tide, moon and weather condition cards">
+      <figcaption>Read the tide, moon and weather &mdash; like a real angler</figcaption></figure>
+    <figure class="shot"><img src="assets/iphone-2-rigup.png" loading="lazy" alt="Rig-up screen with bait, hook and line tiles">
+      <figcaption>Choose the right bait, hook and line for your target</figcaption></figure>
+    <figure class="shot"><img src="assets/iphone-3-aim.png" loading="lazy" alt="Reading the water before the cast, with line tension and fish distance bars">
+      <figcaption>Read the water, cast at the signs &mdash; then win the fight</figcaption></figure>
+    <figure class="shot"><img src="assets/iphone-4-fight.png" loading="lazy" alt="Pump the yabby holes bait-gathering minigame">
+      <figcaption>Gather fresh bait &mdash; pump the yabby holes before they close</figcaption></figure>
+    <figure class="shot wide"><img src="assets/ipad-2-notebook.png" loading="lazy" alt="Notebook species card on iPad">
+      <figcaption>A field guide with 50 real species</figcaption></figure>
+    <figure class="shot wide"><img src="assets/ipad-3-legends.png" loading="lazy" alt="Legends tab with named legendary fish on iPad">
+      <figcaption>Hunt named legendary fish, if you can figure them out</figcaption></figure>
+    <figure class="shot"><img src="assets/iphone-0-title.png" loading="lazy" alt="Bite Time title screen">
+      <figcaption>Calm water, from the very first screen</figcaption></figure>
+  </div>
+  <p class="swipe-hint">Swipe or scroll &rarr;</p>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="kicker">50 real species, four real places</p>
+    <h2>From the flats to blue water</h2>
+    <div class="locs">
+      <div class="loc estuary"><h3>The Estuary</h3><p>Whiting on an Aussie estuary flat &mdash; mud puffs, sand yabbies and quiet tides.</p></div>
+      <div class="loc reef"><h3>Great Barrier Reef</h3><p>Coral trout on the reef edge &mdash; and the protected ones swim free.</p></div>
+      <div class="loc alaska"><h3>Wild Alaska</h3><p>Salmon runs in cold, fast water for anglers who've earned it.</p></div>
+      <div class="loc caribbean"><h3>The Caribbean</h3><p>Blue marlin in deep blue water &mdash; the fight of a lifetime.</p></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>50</b><span>real species</span></div>
+      <div class="stat"><b>150</b><span>quiz questions</span></div>
+      <div class="stat"><b>4</b><span>real places</span></div>
+      <div class="stat"><b>&#127942;</b><span>legendary fish, tournaments &amp; skipper's challenges</span></div>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="story">
+      <img src="assets/icon-fish.png" alt="Bite Time app icon — coral trout eyeing a prawn on a hook">
+      <div>
+        <p class="kicker" style="margin-bottom:2px">The story</p>
+        <p>Bite Time was built by a father and his seven-year-old son &mdash; a keen young
+          fisherman who wanted a game that felt like actual fishing. No jackpots, no gear
+          you buy to win. Just the tide chart, the right bait, and the quiet thrill of the bite.</p>
+        <p class="sign">Tight lines. &mdash; James &amp; the lead designer (age 7)</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="final" style="padding-top:0">
+  <div class="wrap">
+    <h2>Ready to fish?</h2>
+    <div class="cta-row">
+      <a class="badge-link badge-soon" href="https://apps.apple.com/app/id6806494059" aria-label="Coming soon to the App Store">
+        <svg width="180" height="60" viewBox="0 0 180 60" xmlns="http://www.w3.org/2000/svg" role="img">
+          <rect width="180" height="60" rx="9" fill="#000"/>
+          <rect x=".75" y=".75" width="178.5" height="58.5" rx="8.25" fill="none" stroke="#a6a6a6" stroke-width="1.5"/>
+          <path fill="#fff" transform="translate(15,15) scale(1.85)" d="M13.05 8.1c-.02-2.22 1.81-3.29 1.9-3.34-1.04-1.52-2.65-1.72-3.22-1.75-1.37-.14-2.67.8-3.37.8-.7 0-1.77-.78-2.9-.76-1.5.02-2.87.87-3.64 2.2-1.55 2.69-.4 6.67 1.12 8.85.74 1.07 1.62 2.27 2.78 2.23 1.11-.05 1.54-.72 2.88-.72 1.35 0 1.73.72 2.9.7 1.2-.02 1.96-1.09 2.7-2.16.85-1.24 1.2-2.44 1.22-2.5-.03-.02-2.34-.9-2.37-3.55zM10.83 1.56C11.44.82 11.85-.2 11.74-1.24c-.88.04-1.95.59-2.58 1.33-.57.65-1.06 1.7-.93 2.7.98.08 1.99-.5 2.6-1.23z"/>
+          <text x="52" y="26" fill="#fff" font-family="-apple-system,'Helvetica Neue',Helvetica,Arial,sans-serif" font-size="11">Coming soon to the</text>
+          <text x="52" y="45" fill="#fff" font-family="-apple-system,'Helvetica Neue',Helvetica,Arial,sans-serif" font-size="20" font-weight="600">App Store</text>
+        </svg>
+      </a>
+      <!-- Google Play: not linked yet — coming soon -->
+      <span class="badge-link badge-soon" aria-label="Coming soon to Google Play" style="cursor:default">
+        <svg width="180" height="60" viewBox="0 0 180 60" xmlns="http://www.w3.org/2000/svg" role="img">
+          <rect width="180" height="60" rx="9" fill="#000"/>
+          <rect x=".75" y=".75" width="178.5" height="58.5" rx="8.25" fill="none" stroke="#a6a6a6" stroke-width="1.5"/>
+          <g transform="translate(14,14)">
+            <path d="M2 1.6v28.8c0 .9.5 1.7 1.3 2.1L19 16 3.3-.5C2.5-.1 2 .7 2 1.6z" fill="#5f6368" transform="scale(.98) translate(0,0)"/>
+            <path d="M25.6 11.9 6.9.6 19 16z" fill="#8a8f94" opacity=".9"/>
+            <path d="M25.6 20.1 19 16 6.9 31.4z" fill="#7a7f84" opacity=".9"/>
+            <path d="M30.1 14 25.6 11.9 21.3 16l4.3 4.1 4.5-2.1c1.2-.6 1.2-2.4 0-3z" fill="#a6a6a6" opacity=".9"/>
+          </g>
+          <text x="56" y="26" fill="#fff" font-family="Roboto,'Helvetica Neue',Helvetica,Arial,sans-serif" font-size="11">Coming soon to</text>
+          <text x="56" y="45" fill="#fff" font-family="Roboto,'Helvetica Neue',Helvetica,Arial,sans-serif" font-size="19" font-weight="600">Google Play</text>
+        </svg>
+      </span>
+      <a class="btn-play" href="play/">Play free in your browser</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div><a href="play/">Play</a><a href="support.html">Support</a><a href="privacy.html">Privacy</a></div>
+  <p class="fine">&copy; 2026 Connect Media Communications Limited. No ads, no purchases, no data collected &mdash; in the game or on this site.</p>
+</footer>
+
+</body>
+</html>
