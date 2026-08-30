@@ -16,4 +16,4 @@ ages.
 
 If you delete the app, its saved data is deleted with it.
 
-Questions? Contact: james.hs@getfunneled.com
+Questions? Contact: james@weareconnectmedia.com
