@@ -4471,7 +4471,11 @@ const localWind = {
 function surfaceConditions(key,weather,out){
   const [swell,ripple,current,heading,horizon]=localWater[key]||localWater.cover;
   const [sea,ruffle,wind]=localWind[weather]||localWind.sunny;
-  out[0]=swell*sea;out[1]=ripple*ruffle;out[2]=wind;
+  // Even a sheltered pool carries small wind ripples. Compress the range so
+  // these read on a phone without exaggerating the exposed spots in a storm.
+  out[0]=(.22+.80*swell)*sea;
+  out[1]=(.24+.79*ripple)*ruffle;
+  out[2]=wind;
   out[3]=current;out[4]=heading;out[5]=horizon;
   const region=key.startsWith('top-')?SPOTS[key.slice(4)]?.loc:key.startsWith('region-')?key.slice(7):'estuary';
   out[6]=region==='reef'||region==='caribbean'?-.88:.92;
@@ -4527,18 +4531,20 @@ void main(){
   if(mask.r<.001){gl_FragColor=vec4(texture2D(photo,clamp(uvScene,.001,.999)).rgb,1.);return;}
   // Work in the plane of the water. Long rolls keep their silhouette while
   // the breeze passes over them in intermittent, uneven patches.
+  // Water has its own pace; wind aloft keeps its original timing.
+  float waveTime=t*1.22;
   float d=clamp((uv.y-skyline)/(1.-skyline),0.,1.);
   float z=1./(.46+d);
   vec2 p=vec2((uv.x-.52)*z*1.6,z);
-  float a=dot(p,vec2(2.4,9.4)) - t*.61 + .51*sin(p.x*2.6+p.y*3.7);
-  float b=dot(p,vec2(-3.8,13.1)) - t*.87 + .43*sin(a*.46);
-  float r=dot(p,vec2(7.6,28.4)) - t*1.84 + .83*sin(b*.70);
+  float a=dot(p,vec2(2.4,9.4)) - waveTime*.61 + .51*sin(p.x*2.6+p.y*3.7);
+  float b=dot(p,vec2(-3.8,13.1)) - waveTime*.87 + .43*sin(a*.46);
+  float r=dot(p,vec2(7.6,28.4)) - waveTime*1.84 + .83*sin(b*.70);
   float g=sin(p.x*7.3+p.y*2.5-t*.28)*.54+cos(p.x*2.1-p.y*6.7+t*.38)*.46;
-  float gust=.10+.9*smoothstep(.20,.83,g);
-  float near=.09+.91*smoothstep(.0,.91,d);
+  float gust=.36+.64*smoothstep(-.13,.78,g);
+  float near=.10+.90*sqrt(d);
   float roll=.71*sin(a)+.29*sin(b);
-  vec2 bend=vec2(.0028*roll,.0038*(.73*cos(a)+.27*sin(b+.85)))*swell;
-  bend+=vec2(.0016*sin(r),.00105*cos(r*.93+b*.18))*gust*chop;
+  vec2 bend=vec2(.0038*roll,.0056*(.73*cos(a)+.27*sin(b+.85)))*swell;
+  bend+=vec2(.0025*sin(r),.0019*cos(r*.93+b*.18))*gust*chop;
   vec2 waterUV=uv+mask.r*near*bend;
   vec3 land=texture2D(photo,clamp(uvScene,.001,.999)).rgb;
   vec3 water;
@@ -4561,8 +4567,12 @@ void main(){
   // The photograph supplies the reflections. Gently modulate their own light
   // instead of adding a layer of bright synthetic specular dots.
   float detail=dot(water,vec3(.2126,.7152,.0722));
-  float rippleLight=near*(.017*swell*roll+.026*chop*gust*cos(r));
-  water*=1.+rippleLight*(.44+.56*detail);
+  float facets=.65*cos(r)+.35*cos(1.58*r+.72*sin(a));
+  float rippleLight=near*(.032*swell*roll+.102*chop*gust*facets);
+  water*=1.+rippleLight*(.50+.50*detail);
+  // The small moving faces of a wave catch the sky even on dark, smooth water.
+  float crest=smoothstep(.34,.91,facets)*(.42+.58*gust);
+  water+=vec3(.028,.036,.039)*near*chop*crest*(1.-.6*detail);
   gl_FragColor=vec4(mix(land,water,mask.r),1.);
 }`;
 function gpuScenery(canvas){
@@ -4667,15 +4677,17 @@ function canvasScenery(canvas){
           const start=Math.max(0,Math.floor((horizon-.07)*height)),band=Math.max(2,Math.round(height/112));
           const swell=sea[0], chop=sea[1], current=sea[3], heading=sea[4];
           const phase=(t*(.13+.13*current))%1, second=(phase+.5)%1;
+          const waveTime=t*1.22;
           function offset(y){
             const d=Math.max(0,(y/height-horizon)/(1-horizon)),z=1/(.46+d);
-            const a=z*9.4-t*.61, b=z*13.1-t*.87+.43*Math.sin(a*.46);
-            const r=z*28.4-t*1.84+.83*Math.sin(b*.70);
+            const a=z*9.4-waveTime*.61, b=z*13.1-waveTime*.87+.43*Math.sin(a*.46);
+            const r=z*28.4-waveTime*1.84+.83*Math.sin(b*.70);
             const g=.54*Math.sin(z*2.5-t*.28)+.46*Math.cos(-z*6.7+t*.38);
-            const gust=.10+.90*Math.min(1,Math.max(0,(g-.20)/.63));
-            const near=.09+.91*Math.min(1,d/.91);
-            return [width*near*(.0028*swell*(.71*Math.sin(a)+.29*Math.sin(b))+.0016*chop*gust*Math.sin(r)),
-              height*near*(.0038*swell*(.73*Math.cos(a)+.27*Math.sin(b+.85))+.00105*chop*gust*Math.cos(r)),near];
+            const u=Math.max(0,Math.min(1,(g+.13)/.91));
+            const gust=.36+.64*u*u*(3-2*u);
+            const near=.10+.90*Math.sqrt(Math.min(1,d));
+            return [width*near*(.0038*swell*(.71*Math.sin(a)+.29*Math.sin(b))+.0025*chop*gust*Math.sin(r)),
+              height*near*(.0056*swell*(.73*Math.cos(a)+.27*Math.sin(b+.85))+.0019*chop*gust*Math.cos(r)),near];
           }
           function strip(y,sh,top,bottom,fraction){
             const along=current>.14?current*(fraction-.5):0;
@@ -4741,7 +4753,7 @@ const movingScene=(()=>{
   function frame(now){
     raf=0;if(!host||document.hidden||!visible||calmMotion.matches)return;
     schedule();if(last && now-last<32)return;
-    elapsed+=last?Math.min(.12,(now-last)/1000):0;last=now;
+    elapsed+=last?Math.min(.35,(now-last)/1000):0;last=now;
     if(!sceneImage.complete||!sceneImage.naturalWidth||!maskImage.complete||!maskImage.naturalWidth)return;
     if(!uploaded){engine.load(sceneImage,maskImage);uploaded=true;resize();}
     surfaceConditions(key,S.wx,sea);
