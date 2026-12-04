@@ -4,7 +4,7 @@
   "description": "Bite Time — the fishing game where knowing your fish is the upgrade",
   "private": true,
   "scripts": {
-    "sync": "mkdir -p www && cp index.html www/index.html && npx cap copy",
+    "sync": "mkdir -p www && cp index.html www/index.html && cap copy ios && cap sync android",
     "ios": "npm run sync && npx cap open ios",
     "android": "npm run sync && npx cap open android"
   },
