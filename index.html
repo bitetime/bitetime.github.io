@@ -1522,10 +1522,16 @@ body:has(#scr-title.active) #hud .logo em{color:var(--sun)}
   padding:0;max-width:100%;border:0;background:transparent;box-shadow:none;color:#fff4d7;
   font:650 .79rem/1.15 var(--game-sans);text-shadow:0 1px 4px #051b12,0 0 8px #051b12
 }
-#scr-fight.battling .water-controls{display:grid;grid-template-columns:minmax(0,1fr);bottom:max(10px,env(safe-area-inset-bottom))}
-#scr-fight.battling #cast-readouts{display:none}
 #scr-fight #reel-btn{touch-action:none;-webkit-touch-callout:none;user-select:none}
-#scr-fight.battling #reel-btn{grid-area:1/1;justify-self:start;min-height:49px;min-width:116px}
+/* One thumb position from the first nibble through the fight. */
+#scr-fight .water-controls:has(#cast-targets[hidden]){
+  grid-template-columns:minmax(0,1fr);bottom:max(10px,env(safe-area-inset-bottom))
+}
+#scr-fight #cast-readouts:has(#cast-targets[hidden]){display:none}
+#scr-fight .water-controls:has(#cast-targets[hidden]) #reel-btn{
+  grid-area:1 / 1;justify-self:start;width:min(9rem,100%);min-width:0;max-width:none;min-height:52px;transform:none
+}
+#scr-fight #reel-label{max-width:100%}
 @media(max-width:540px){
   #scr-fight .fishing-hud{inset-inline:max(8px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-right))}
   #scr-fight .fishing-hud .water-top{gap:6px}
