@@ -1411,6 +1411,24 @@ body:has(#scr-title.active) #hud .logo em{color:var(--sun)}
 #rig-missing{appearance:none;border:0;border-radius:4px;background:transparent;color:var(--teal-deep);font:600 .94rem/1.4 'DM Sans',sans-serif;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:6px 10px;cursor:pointer}
 #rig-missing[hidden]{display:none}
 #app .screen[tabindex="-1"]:focus{outline:none}
+
+@media(min-width:551px){
+  #scr-title .cover-menu{padding-block:clamp(16px,2.2vw,35px)}
+}
+@media(max-width:630px){
+  #title-waters,#pick-loc{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #title-waters .water-card,#pick-loc .water-card{width:100%;max-width:100%;aspect-ratio:auto;min-height:clamp(104px,29vw,151px)}
+}
+@media(max-width:530px) and (orientation:portrait){
+  #scr-fight .water-controls{grid-template-columns:minmax(0,1fr)}
+  #scr-fight #cast-readouts{grid-row:1;grid-column:1;justify-self:start}
+  #scr-fight.battling #cast-readouts{width:min(72%,310px)}
+  #scr-fight #reel-btn{grid-column:1;grid-row:2;justify-self:start;width:auto;min-width:105px;max-width:165px;min-height:49px}
+  #scr-fight #retr-row{grid-row:3}
+  #scr-fight #cast-site-name{white-space:normal;overflow:visible;max-width:none;font-size:clamp(1.12rem,5.2vw,1.55rem);line-height:.96}
+  #scr-fight .water-top{gap:7px}
+}
+
 </style>
 </head>
 <body>
@@ -1601,7 +1619,7 @@ body:has(#scr-title.active) #hud .logo em{color:var(--sun)}
         <div class="tiles" id="retr-tiles"></div>
       </div>
       <button id="reel-btn" aria-label="Reel">
-        <span id="reel-label">HOLD TO REEL</span>
+        <span id="reel-label">Hold to reel</span>
       </button>
       </div>
     </div>
@@ -3958,7 +3976,7 @@ function doCast() {
   rb.classList.remove("reel-fly", "reel-over", "reel-heavy");
   const rs = reelStyleFor();
   if (rs) rb.classList.add(rs);
-  setReelLabel("🎯 TAP TO CAST");
+  setReelLabel("Cast");
   rb.classList.add("set-mode");
   rb.style.display = "block";
 
@@ -4060,7 +4078,7 @@ function beginBite(spId, legendId) {
     msg: slow ? (surfaceRig()==="float" ? "The float is tapping. Wait for it to go under." : "A tap on the rod tip. Wait for the pull.") : "The line pulls tight. Set the hook!",
   });
   const rb = document.getElementById("reel-btn");
-  setReelLabel(slow ? "WAIT FOR THE PULL" : "⚡ SET THE HOOK!");
+  setReelLabel(slow ? "Wait for the pull" : "Set the hook");
   rb.classList.add("set-mode");
   rb.style.display = "block";
   fight.biteIv = setInterval(biteTick, 50);
@@ -4075,7 +4093,7 @@ function biteTick() {
     const tapIdx = Math.floor(F.biteT / 0.55);
     if (tapIdx !== F.lastTap) { F.lastTap = tapIdx; AudioFX.nibbleTap(); Native.haptic("nibble"); }
   } else if (F.biteT < F.nibble + F.window) {
-    if (!F.alarmed) { F.alarmed = true; setReelLabel("⚡ SET THE HOOK!"); AudioFX.biteAlarm(); AudioFX.splash(false); Native.haptic("bite"); }
+    if (!F.alarmed) { F.alarmed = true; setReelLabel("Set the hook"); AudioFX.biteAlarm(); AudioFX.splash(false); Native.haptic("bite"); }
     F.msg = surfaceRig()==="float" ? "Float under! Set the hook!" : "Rod loaded! Set the hook!";
   } else {
     missSet("late");
@@ -4130,7 +4148,7 @@ function startBattle(perfect) {
   });
   if (L) AudioFX.fanfare("badge");
   const rb = document.getElementById("reel-btn");
-  setReelLabel("HOLD TO REEL");
+  setReelLabel("Hold to reel");
   rb.classList.remove("set-mode");
   F.iv = setInterval(fightTick, 50);
 }
@@ -4876,7 +4894,7 @@ function stopFight() {
   }
   fight = null;
   const rb = document.getElementById("reel-btn");
-  setReelLabel("HOLD TO REEL");
+  setReelLabel("Hold to reel");
   rb.classList.remove("held","set-mode");
 }
 
