@@ -3640,13 +3640,20 @@ function rodGeometry(F,H,entry,age,t) {
 function graphiteRod(point,H,F,t) {
   const at=point(0), next=point(.12), ang=Math.atan2(next.y-at.y,next.x-at.x);
   cx.lineCap='round';cx.lineJoin='round';
-  let a=at;
-  for(let i=1;i<=24;i++){
-    const u=i/24,b=point(u),r=6.9*(1-u)+.7;
-    const paint=cx.createLinearGradient(a.x-r,a.y,a.x+r,a.y);
-    paint.addColorStop(0,'#17221f');paint.addColorStop(.39,'#59645b');paint.addColorStop(.51,'#889188');paint.addColorStop(.65,'#39423b');paint.addColorStop(1,'#141a17');
-    cx.strokeStyle=paint;cx.lineWidth=r*1.75;cx.beginPath();cx.moveTo(a.x,a.y);cx.lineTo(b.x,b.y);cx.stroke();a=b;
+  // Shade uninterrupted strips along the curved blank, from its dark edge to its highlight.
+  const strip=[];
+  for(let i=0;i<=28;i++){
+    const u=i/28,p=point(u),v=point(Math.max(0,u-.008)),w=point(Math.min(1,u+.008));
+    const dx=w.x-v.x,dy=w.y-v.y,len=Math.hypot(dx,dy)||1,r=.65+5.8*(1-u);
+    strip.push({x:p.x,y:p.y,nx:-dy*r/len,ny:dx*r/len});
   }
+  function ribbon(lo,hi,ink){
+    cx.fillStyle=ink;cx.beginPath();
+    strip.forEach((p,i)=>{const x=p.x+p.nx*lo,y=p.y+p.ny*lo;if(i===0)cx.moveTo(x,y);else cx.lineTo(x,y);});
+    for(let i=strip.length-1;i>=0;i--){const p=strip[i];cx.lineTo(p.x+p.nx*hi,p.y+p.ny*hi);}
+    cx.closePath();cx.fill();
+  }
+  ribbon(-1,1,'#202721');ribbon(-.8,.64,'#3e4740');ribbon(-.65,-.28,'#79847a');ribbon(-.63,-.56,'#aeb7a8');
   // Tapered guides and bindings on the underside of the blank.
   let from=point(.09);
   for(const u of [.22,.40,.57,.72,.84,.93,1]){
@@ -3724,7 +3731,10 @@ function drawFight(){
     }
     if(mode==='float')target.y-=Math.max(0,18-dip*26);
   } else if(aiming||casting){
-    if(mode==='float'){floatTip(target.x,target.y+9,0,-.1);drawTerminal(cx,plan,target.x,target.y+15,13);}
+    if(mode==='float'){
+      cx.strokeStyle='#e5e4cfaf';cx.lineWidth=.7;cx.beginPath();cx.moveTo(target.x,target.y+2);cx.lineTo(target.x,target.y+18);cx.stroke();
+      floatTip(target.x,target.y+9,0,-.1);drawTerminal(cx,plan,target.x,target.y+17,13);
+    }
     else drawTerminal(cx,plan,target.x,target.y,19);
   }
   if(!casting && !aiming && (battle || committed || (age>=castFlight && age<castFlight+1.2))) {
