@@ -31,8 +31,23 @@
 </div>
 <div class="card">
 <p><b>Common questions</b></p>
-<p><b>Where is my catch history saved?</b> On your device only. Deleting the app deletes your logbook and trophies.</p>
-<p><b>Does the game need the internet?</b> No. Bite Time works completely offline.</p>
+<p><b>Where is my catch history saved?</b> Your logbook and trophies stay on your device. Deleting the app removes its save. In a browser, each site has its own save, so use the same browser and address to keep playing.</p>
+<p><b>Does the game need the internet?</b> Once the game loads, you can fish solo offline. Playing on two devices needs a connection to the same game server.</p>
 <p><b>Are there any purchases or ads?</b> No. The game is free, complete, and ad-free.</p>
+</div>
+<div class="card" id="boat">
+<h2>Fish with a friend</h2>
+<p>Pick a buoy from the GPS list or chart. The skipper can follow the gold route or choose Auto-drive. When you arrive, tap Fish this spot. Both anglers can cast straight away or use At this spot to change tackle.</p>
+<p>Select Troll to tow lures. A strike stops the boat. Hold the round reel button and watch the tension ring. Lift your thumb when it says Ease off. When your mate brings a fish alongside, tap the net when the fish is in the ring.</p>
+<p>On this website, both players use the same computer. At the dock, choose <b>Fish with a friend</b>, <b>Start a boat</b>, then <b>Open Player 2 on this device</b>. Allow the second window if prompted. Enter the code in that window and choose <b>Join boat</b>. Choose <b>Welcome aboard</b> in the first window.</p>
+<p>For two devices on home Wi-Fi, follow these steps.</p>
+<ol>
+<li>Connect the computer and both devices to the same trusted Wi-Fi. Ask an adult to download the <a href="https://github.com/bitetime/bitetime.github.io">game project</a> and run <code>node boat-server.cjs</code> from the game folder on a computer with Node.js 20 or later.</li>
+<li>Keep the server running. On both devices, open the same Wi-Fi address printed in the terminal. Use the numbered address under the Wi-Fi instructions. The <code>localhost</code> link only works on the server computer.</li>
+<li>Choose <b>Fish with a friend</b>. One angler hosts the boat and shares the six-character code privately. The other enters the code. The host accepts the request.</li>
+</ol>
+<p>On separate networks, both players need the same HTTPS address running the boat server. The public GitHub Pages game cannot connect two devices. You can still take turns on one device in a tournament.</p>
+<p>The optional server shares your boat position, water conditions, fishing progress, catches, net attempts and preset signals with your crewmate. It keeps session details in memory and briefly uses IP addresses to limit requests. Your logbook stays on your device.</p>
+<p><a href="privacy.html">Bite Time app privacy policy</a></p>
 </div></main>
 </body></html>

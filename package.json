@@ -4,6 +4,8 @@
   "description": "Bite Time — the fishing game where knowing your fish is the upgrade",
   "private": true,
   "scripts": {
+    "boat": "node boat-server.cjs",
+    "test": "node --test tests/boat-server.test.cjs && node tests/reef-tests.cjs index.html && node tests/crew-tests.cjs index.html && node tests/local-boat-tests.cjs index.html && node tests/trolling.cjs index.html && node tests/cameras.cjs index.html && node tests/reel.cjs index.html && node tests/weather.cjs index.html",
     "sync": "mkdir -p www && cp index.html www/index.html && cap copy ios && cap sync android",
     "ios": "npm run sync && npx cap open ios",
     "android": "npm run sync && npx cap open android"
